@@ -1,0 +1,65 @@
+########################################################
+
+units		metal
+atom_style	full
+#boundary	p p p
+read_restart	BKS_Silica_cfes.restart2
+dielectric	1
+
+########################################################
+
+#BKS interaction in PRL 64 1955 (1990), PRL 93 235701 (2004)
+pair_style    	hybrid/overlay buck/coul/long 8.5 table linear 84901
+pair_coeff      *  * buck/coul/long 0.0 1.0 0.0 
+kspace_style	pppm 1.0e-4
+
+pair_coeff    	1 2 table BKS_Heuer.dat SiO 
+pair_coeff      2 2 table BKS_Heuer.dat OO
+
+mass		1 28.085500  
+mass		2 15.999400  
+set		type 1 charge +2.4 
+set		type 2 charge -1.2
+
+#######################################################
+
+variable        input index in.lammps
+variable        sname index BKS_Silica
+variable        rho equal density
+variable	Lx equal lx
+variable        pot equal pe
+variable        kin equal ke
+variable        T equal temp
+variable        s equal step
+variable	V equal vol
+variable	P equal press
+variable	N equal atoms
+variable        TrgtTemp equal 1000
+variable        TrgtPress equal 1.0
+
+#######################################################
+
+timestep	0.001
+variable	writestep equal	10000
+neighbor        2.0 multi
+neigh_modify    every 10 delay 0 check yes
+
+#######################################################
+variable        min loop 50001
+label           minloop
+
+variable	minstep equal (v_min-1)*${writestep}
+read_dump	${sname}_cfes.lammpstrj ${minstep} x y z box yes timestep yes replace yes wrapped no format native 
+include		minimize
+
+reset_timestep	${minstep}
+dump   		mintraj all custom 1 ${sname}_cfes_min.lammpstrj id type xu yu zu  
+dump_modify	mintraj append yes 
+fix    		minfile all print ${writestep} "$s $T $P ${kin} ${pot}" append "thermo_cfes_min.dat" screen "no" title "#" 
+run		0
+undump		mintraj
+unfix		minfile
+
+next		min
+jump		SELF minloop
+#############################################################

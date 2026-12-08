@@ -1,12 +1,31 @@
-TOTAL_ATOMS 	84
-total_steps 	1000000
-equil_steps     10000
-output_steps	100
-tau		50
-T 		310		
-m 		3
-E_min 		0
-delE 		5
-E_max 		200
+debug			yes
+restart			yes
+restart_prob_file	./restart_prob.dat
+restart_from_step	485450001
+skip_count		4277915
 
+atom_index_file_address TrgtGrp.dat
+total_steps		500000000
+md_equil_steps		1000000
+zeta_equil_steps	1000000
+output_steps		100000
 
+min_prob_weight		5000.0
+max_prob_weight		10000
+
+E_min			-19500
+E_max			-18500
+binwidth		1.0
+
+tau_equil		100
+tau			100
+zeta_S_ref		0.02
+zeta_S_ref_factor	.0010
+
+max_dE			0.05
+k_b			0.000086173303
+T 			1000
+m			10
+
+mode			file
+ref_prob_file		./ref_prob.dat

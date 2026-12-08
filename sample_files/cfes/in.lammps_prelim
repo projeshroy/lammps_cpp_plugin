@@ -1,0 +1,62 @@
+########################################################
+
+units		metal
+atom_style	full
+boundary	p p p
+dielectric	1
+
+########################################################
+
+region		BOX block 0.0 24.354 0.0 24.354 0.0 24.354 units box
+create_box	2 BOX 
+create_atoms	1 random 333 34875 NULL overlap 0.1 remap yes maxtry 10000 units box
+create_atoms	2 random 666 34875 NULL overlap 0.1 remap yes maxtry 10000 units box
+
+########################################################
+
+#BKS interaction in PRL 64 1955 (1990), PRL 93 235701 (2004)
+pair_style    	hybrid/overlay buck/coul/long 8.5 table linear 84901
+pair_coeff      *  * buck/coul/long 0.0 1.0 0.0 
+kspace_style	pppm 1.0e-4
+
+pair_coeff    	1 2 table BKS_Heuer.dat SiO 
+pair_coeff      2 2 table BKS_Heuer.dat OO
+
+mass		1 28.085500  
+mass		2 15.999400  
+set		type 1 charge +2.4 
+set		type 2 charge -1.2
+
+#######################################################
+
+variable        input index in.lammps
+variable        sname index BKS_Silica
+variable        rho equal density
+variable	Lx equal lx
+variable        pot equal pe
+variable        kin equal ke
+variable        T equal temp
+variable        s equal step
+variable	V equal vol
+variable	P equal press
+variable	N equal atoms
+variable        TrgtTemp equal 2000
+variable        TrgtPress equal 1.0
+
+#######################################################
+
+timestep	0.001
+variable	writestep equal	10000
+neighbor        5.0 multi
+neigh_modify    every 10 delay 0 check yes
+thermo_style    custom ke pe temp press density vol lx ly lz 
+thermo		${writestep}
+
+#############################################################
+
+group		TrgtGrp type 1:2
+group2ndx 	TrgtGrp.dat TrgtGrp
+
+#############################################################
+include		minimize
+include		nvt_equil

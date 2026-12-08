@@ -1,0 +1,21 @@
+########################################################
+
+reset_timestep	0
+restart         ${writestep} ${sname}_prelim.restart1 ${sname}_prelim.restart2
+dump   		traj all custom ${writestep} ${sname}_prelim.lammpstrj id type xu yu zu  
+dump_modify	traj append yes 
+
+########################################################
+
+fix    		file all print ${writestep} "$s $T $P ${kin} ${pot}" append "thermo_prelim.dat" screen "no" title "#" 
+fix		md all nvt temp 0.001 ${TrgtTemp} 1.0  
+fix    		mom all momentum 1000 linear 1 1 1 angular rescale 
+
+run		100000
+
+unfix		file
+unfix		md
+unfix		mom
+
+########################################################
+

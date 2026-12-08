@@ -1,23 +1,30 @@
-units		real
+########################################################
+
+units		metal
 atom_style	full
-boundary	p p p
+#boundary	p p p
+read_restart	BKS_Silica_cfes_MD.restart2
+dielectric	1
 
 ########################################################
-pair_style	lj/charmm/coul/long 8.0 10.0 10.0
-bond_style      harmonic
-angle_style     charmm
-dihedral_style  charmm
-improper_style  harmonic
-kspace_style	pppm 0.0001
+
+#BKS interaction in PRL 64 1955 (1990), PRL 93 235701 (2004)
+pair_style    	hybrid/overlay buck/coul/long 8.5 table linear 84901
+pair_coeff      *  * buck/coul/long 0.0 1.0 0.0 
+kspace_style	pppm 1.0e-4
+
+pair_coeff    	1 2 table BKS_Heuer.dat SiO 
+pair_coeff      2 2 table BKS_Heuer.dat OO
+
+mass		1 28.085500  
+mass		2 15.999400  
+set		type 1 charge +2.4 
+set		type 2 charge -1.2
+
 #######################################################
 
-read_data	data_peptide.lammps
-
-neighbor        1.0 multi
-neigh_modify    every 1 delay 0 check yes
-
 variable        input index in.lammps
-variable        sname index CFES
+variable        sname index BKS_Silica
 variable        rho equal density
 variable	Lx equal lx
 variable        pot equal pe
@@ -27,18 +34,24 @@ variable        s equal step
 variable	V equal vol
 variable	P equal press
 variable	N equal atoms
-variable        TrgtTemp equal 310.0
+variable        TrgtTemp equal 1000
 variable        TrgtPress equal 1.0
 
-timestep	1.0
-variable	writestep equal	100
+#######################################################
 
-group		peptide type 1:12
-compute         force peptide property/atom fx fy fz 
-compute    	Eall peptide pe/atom pair bond angle dihedral improper kspace
-compute    	Etot peptide reduce sum c_Eall
-variable   	pepE equal c_Etot
+timestep	0.001
+variable	writestep equal	10000
+neighbor        3.0 multi
+neigh_modify    every 4 delay 0 check yes
 
-thermo_style    custom ke pe temp press density vol lx ly lz v_pepE
+#############################################################
+
+group		TrgtGrp type 1:2
+compute         force TrgtGrp property/atom fx fy fz 
+compute    	Eall TrgtGrp pe/atom pair kspace 
+compute    	Etot TrgtGrp reduce sum c_Eall
+variable   	TrgtE equal c_Etot
+thermo_style    custom ke pe v_TrgtE temp press density vol lx ly lz 
 thermo		${writestep}
+
 #############################################################
